@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>あなたのフォルダを再設計するプロンプト</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #152238;
+      --muted: #596579;
+      --line: #dce3ed;
+      --surface: #ffffff;
+      --soft: #f5f7fb;
+      --brand: #2a9d8f;
+      --brand-dark: #207f76;
+      --warn: #d4a72c;
+      --shadow: 0 16px 40px rgba(31, 42, 68, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eaf6f4 0, #f8faf9 340px, #f8faf9 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+      line-height: 1.7;
+    }
+
+    .page {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 52px 0 80px;
+    }
+
+    .hero, .card {
+      border: 1px solid rgba(42, 157, 143, .18);
+      background: rgba(255, 255, 255, .94);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 36px;
+      border-radius: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 46px);
+      line-height: 1.25;
+      letter-spacing: -.03em;
+    }
+
+    .lead {
+      max-width: 790px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .step {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--soft);
+      font-weight: 700;
+    }
+
+    .step span, .number {
+      display: inline-grid;
+      place-items: center;
+      color: white;
+      background: var(--brand);
+      font-weight: 900;
+    }
+
+    .step span {
+      width: 26px;
+      height: 26px;
+      margin-right: 7px;
+      border-radius: 50%;
+      font-size: 13px;
+    }
+
+    .notice {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-left: 4px solid var(--warn);
+      border-radius: 8px;
+      color: #806000;
+      background: #fffaf0;
+      font-size: 14px;
+    }
+
+    .card {
+      margin-top: 28px;
+      padding: 30px;
+      border-color: var(--line);
+      border-radius: 22px;
+    }
+
+    .card-head {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .number {
+      flex: 0 0 46px;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      font-size: 20px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(23px, 3vw, 30px);
+      line-height: 1.35;
+    }
+
+    .summary {
+      margin: 5px 0 0;
+      color: var(--muted);
+    }
+
+    .check-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: #125b47;
+      background: #eaf8f3;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .check-list li::before { content: "✓"; margin-right: 8px; }
+
+    .prompt-block { margin-top: 22px; }
+
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    h3 { margin: 0; font-size: 17px; }
+
+    button {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      background: var(--brand);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--brand-dark); }
+    button:focus-visible { outline: 3px solid rgba(42, 157, 143, .25); outline-offset: 2px; }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 920px;
+      resize: vertical;
+      padding: 18px;
+      border: 1px solid #cdd5e2;
+      border-radius: 14px;
+      color: #202b3d;
+      background: #fbfcfe;
+      font: 14px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK JP", monospace;
+    }
+
+    textarea:focus { border-color: var(--brand); outline: 3px solid rgba(42, 157, 143, .12); }
+
+    .result-note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .learn {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--soft);
+    }
+
+    .learn strong { color: var(--brand-dark); }
+
+    .footer {
+      margin-top: 30px;
+      padding: 22px;
+      border-radius: 16px;
+      color: var(--muted);
+      background: #eef1f7;
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 10;
+      padding: 12px 18px;
+      border-radius: 12px;
+      color: white;
+      background: #172033;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 720px) {
+      .page { width: min(100% - 20px, 1080px); padding-top: 20px; }
+      .hero, .card { padding: 22px 18px; border-radius: 18px; }
+      .steps, .check-list { grid-template-columns: 1fr; }
+      .prompt-head { align-items: flex-start; }
+      textarea { min-height: 1120px; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>あなたのフォルダを<br>再設計するプロンプト</h1>
+      <p class="lead">Claude Codeに現在の構成を確認してもらい、改善後のフォルダ構成をBefore・Afterで提案してもらうためのプロンプトです。実際のファイルやフォルダには手を加えません。</p>
+      <div class="steps" aria-label="使い方">
+        <div class="step"><span>1</span>プロンプトをコピー</div>
+        <div class="step"><span>2</span>Claude Codeへ貼り付ける</div>
+        <div class="step"><span>3</span>提案内容を確認する</div>
+      </div>
+      <p class="notice"><strong>重要：</strong>このプロンプトは再設計案を作るだけです。ファイルやフォルダの作成・移動・改名・削除は実行させないでください。個人情報、認証情報、APIキーが含まれる場所も対象外にしてください。</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="number">1</div>
+        <div>
+          <h2>提案される内容</h2>
+          <p class="summary">現在の構成を勝手に変更せず、改善案だけを見える形にします。</p>
+        </div>
+      </div>
+      <ul class="check-list">
+        <li>現在の構成と課題</li>
+        <li>Before・Afterのツリー</li>
+        <li>分類軸と命名規則</li>
+        <li>原本と重複ファイルの整理案</li>
+        <li>CLAUDE.mdの配置案</li>
+        <li>README.mdの配置案</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="number">2</div>
+        <div>
+          <h2>再設計プロンプト</h2>
+          <p class="summary">下のボタンで全文をコピーし、整理したいフォルダを開いたClaude Codeへ貼り付けてください。</p>
+        </div>
+      </div>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>このプロンプトをそのままコピー</h3>
+          <button type="button" data-copy="folder-prompt">コピーする</button>
+        </div>
+        <textarea id="folder-prompt" spellcheck="false">このフォルダ全体を調査し、Claude Codeと人間の両方が迷わず使えるフォルダ構成への再設計案を作ってください。
+
+【最重要ルール】
+- 今回は調査と提案だけを行ってください。
+- ファイルやフォルダの作成、移動、コピー、名前変更、削除、上書きは絶対に行わないでください。
+- CLAUDE.md、README.mdなどのmdファイルも実際には作成・編集しないでください。
+- コマンドを実行する場合は、一覧取得や内容確認などの読み取り専用操作だけにしてください。
+- 現在の構成を変更する操作が必要になった場合は実行せず、提案として記載してください。
+- パスワード、APIキー、個人情報などの機密情報は、内容を回答へ転載しないでください。
+- 回答は要点を優先し、重複した説明や細かすぎる列挙は避けてください。
+
+【調査する内容】
+1. 現在のフォルダと主要ファイルの構成
+2. このフォルダで行われている主な仕事や制作工程
+3. 命名規則、番号、日付、バージョン表記の一貫性
+4. 原本、作業中、完成版、アーカイブの区別
+5. 重複している情報や、保存先が曖昧なファイル
+6. Claude Codeが参照先や保存先を判断するときに迷いそうな箇所
+7. ローカルとクラウドの使い分けについて、既存資料から判断できるルール
+8. CLAUDE.md、README.md、その他のmdファイルが必要か
+
+情報だけでは用途を判断できず、再設計案が大きく変わる場合は、推測で決めずに必要な質問を先にしてください。
+
+【出力形式】
+
+## 1. 現状の診断
+
+次の項目を簡潔にまとめてください。
+
+- 良い点
+- 主な問題点
+- Claude Codeが迷いそうな点
+- 人間が探しにくい点
+
+この章は回答全体の要約として扱い、細かなファイルの列挙は避けてください。各項目は重要なものに絞り、全体で800～1,200文字程度を目安にしてください。
+
+## 2. Before：現在の構成
+
+現在の主要構成をツリー形式で簡潔に示してください。
+
+- 依存パッケージ、キャッシュ、生成物などの詳細は省略してください。
+- 深すぎる階層は省略し、全体像が分かる範囲にしてください。
+
+## 3. After：再設計案
+
+推奨する構成をツリー形式で示してください。各フォルダの右側に、その役割を短く補足してください。
+
+- 現役、共通資産、実験、アーカイブなどの区別が分かる構成にしてください。
+- すべての既存ファイルについて個別の移動先を列挙する必要はありません。
+- 判断できない案件は、無理に分類せず「要確認」としてください。
+
+## 4. 命名規則
+
+今後守るルールを簡潔に提案してください。
+
+- フォルダ名
+- ファイル名
+- 日付
+- バージョン
+- アーカイブ
+
+各項目は2～4個程度のルールに絞り、具体例は必要最小限にしてください。
+
+## 5. mdファイルの提案
+
+CLAUDE.md、README.mdなどが必要な場合だけ、次を示してください。
+
+- 推奨するファイル名と配置場所
+- 必要な理由
+- そのまま使える本文案
+
+本文案は実用上必要な内容に絞り、長大なテンプレートにしないでください。案件ごとに同じ文書を大量作成する提案は避け、ルート用と本当に必要な案件用だけを提案してください。
+
+最後に、ファイル操作を一切行っておらず、読み取り専用の調査と提案だけを行ったことを明記してください。</textarea>
+        <p class="result-note">最初に対象フォルダと用途を確認し、最後まで「提案のみ」になっていることを確認してください。</p>
+      </div>
+      <div class="learn"><strong>確認ポイント：</strong>Before・Afterだけでなく、変更理由、原本の場所、CLAUDE.mdとREADME.mdの役割まで確認すると、実際に採用するか判断しやすくなります。</div>
+    </section>
+
+    <footer class="footer">
+      AIの提案をそのまま実行せず、内容を確認してください。ファイルの移動・改名・削除を行う場合は、バックアップを取り、人間が対象を確認してから別途実施してください。
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">コピーしました</div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    async function copyPrompt(id) {
+      const field = document.getElementById(id);
+      if (!field) return;
+
+      try {
+        await navigator.clipboard.writeText(field.value);
+        showToast('プロンプトをコピーしました');
+      } catch (error) {
+        field.focus();
+        field.select();
+        const copied = document.execCommand('copy');
+        showToast(copied ? 'プロンプトをコピーしました' : '選択した文章をコピーしてください');
+      }
+    }
+
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', () => copyPrompt(button.dataset.copy));
+    });
+  </script>
+</body>
+</html>
