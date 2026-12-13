@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anthropic公式推奨 Claude Codeの習慣7選｜実践キット</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #152238;
+      --muted: #596579;
+      --line: #dce3ed;
+      --surface: #ffffff;
+      --soft: #f5f7fb;
+      --brand: #2a9d8f;
+      --brand-dark: #207f76;
+      --warn: #d4a72c;
+      --shadow: 0 16px 40px rgba(31, 42, 68, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eaf6f4 0, #f8faf9 340px, #f8faf9 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+      line-height: 1.7;
+    }
+
+    .page {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 52px 0 80px;
+    }
+
+    .hero, .card {
+      border: 1px solid rgba(42, 157, 143, .18);
+      background: rgba(255, 255, 255, .94);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 36px;
+      border-radius: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 46px);
+      line-height: 1.25;
+      letter-spacing: -.03em;
+    }
+
+    .lead {
+      max-width: 790px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .step {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--soft);
+      font-weight: 700;
+    }
+
+    .step span, .number {
+      display: inline-grid;
+      place-items: center;
+      color: white;
+      background: var(--brand);
+      font-weight: 900;
+    }
+
+    .step span {
+      width: 26px;
+      height: 26px;
+      margin-right: 7px;
+      border-radius: 50%;
+      font-size: 13px;
+    }
+
+    .notice {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-left: 4px solid var(--warn);
+      border-radius: 8px;
+      color: #806000;
+      background: #fffaf0;
+      font-size: 14px;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 24px 0 0;
+    }
+
+    .toc a {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: white;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .toc a:hover {
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .card {
+      margin-top: 28px;
+      padding: 30px;
+      border-color: var(--line);
+      border-radius: 22px;
+      scroll-margin-top: 20px;
+    }
+
+    .card-head {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .number {
+      flex: 0 0 46px;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      font-size: 20px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(23px, 3vw, 30px);
+      line-height: 1.35;
+    }
+
+    .summary {
+      margin: 5px 0 0;
+      color: var(--muted);
+    }
+
+    .sample {
+      margin: 20px 0 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: #125b47;
+      background: #eaf8f3;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .check-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: #125b47;
+      background: #eaf8f3;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .check-list li::before { content: "✓"; margin-right: 8px; }
+
+    .prompt-block { margin-top: 20px; }
+
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    h3 { margin: 0; font-size: 17px; }
+
+    button {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      background: var(--brand);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover { background: var(--brand-dark); }
+    button:focus-visible { outline: 3px solid rgba(42, 157, 143, .25); outline-offset: 2px; }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 190px;
+      resize: vertical;
+      padding: 18px;
+      border: 1px solid #cdd5e2;
+      border-radius: 14px;
+      color: #202b3d;
+      background: #fbfcfe;
+      font: 14px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK JP", monospace;
+    }
+
+    textarea.short {
+      min-height: 135px;
+    }
+
+    textarea:focus { border-color: var(--brand); outline: 3px solid rgba(42, 157, 143, .12); }
+
+    .result-note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .learn {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--soft);
+    }
+
+    .learn strong { color: var(--brand-dark); }
+
+    .footer {
+      margin-top: 30px;
+      padding: 22px;
+      border-radius: 16px;
+      color: var(--muted);
+      background: #eef1f7;
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 10;
+      padding: 12px 18px;
+      border-radius: 12px;
+      color: white;
+      background: #172033;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 720px) {
+      .page { width: min(100% - 20px, 1080px); padding-top: 20px; }
+      .hero, .card { padding: 22px 18px; border-radius: 18px; }
+      .steps, .check-list { grid-template-columns: 1fr; }
+      .prompt-head { align-items: flex-start; }
+      textarea { min-height: 220px; padding: 14px; }
+      textarea.short { min-height: 160px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Anthropic公式推奨<br>Claude Codeの習慣7選</h1>
+      <p class="lead">Anthropic公式のベストプラクティスをもとに、実務の手戻りを減らす7つの習慣をまとめた実践キットです。すべての習慣にそのまま使えるプロンプトと操作手順を収録しています。</p>
+      <div class="steps" aria-label="使い方">
+        <div class="step"><span>1</span>試したい習慣を選ぶ</div>
+        <div class="step"><span>2</span>プロンプトをコピー</div>
+        <div class="step"><span>3</span>Claude Codeへ貼り付ける</div>
+      </div>
+      <p class="notice"><strong>重要：</strong>実在する顧客情報、個人情報、認証情報、APIキーは入力しないでください。設定変更や禁止ルールの動作テストは、必ずテスト用フォルダで確認してから本番環境へ適用してください。</p>
+      <nav class="toc" aria-label="7つの習慣">
+        <a href="#habit-1">1. CLAUDE.mdを削る</a>
+        <a href="#habit-2">2. 作る前に壁打ちする</a>
+        <a href="#habit-3">3. チェックリストを渡す</a>
+        <a href="#habit-4">4. 見えない情報だけ渡す</a>
+        <a href="#habit-5">5. 絶対に守りたいルールは仕組みにする</a>
+        <a href="#habit-6">6. 最初の1分で舵を切る</a>
+        <a href="#habit-7">7. 古い習慣を捨てる</a>
+      </nav>
+    </section>
+
+    <section class="card" id="habit-1">
+      <div class="card-head">
+        <div class="number">1</div>
+        <div>
+          <h2>CLAUDE.mdを削る</h2>
+          <p class="summary">長くなりすぎたCLAUDE.mdを点検し、見落としの原因になるノイズを200行以下に削ります。</p>
+        </div>
+      </div>
+      <div class="sample">使う場面：ルールを書き足し続けてしまい「書いてあるのに守られない」と感じたとき</div>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>CLAUDE.md 点検用プロンプト</h3>
+          <button type="button" data-copy="prompt-1">コピーする</button>
+        </div>
+        <textarea id="prompt-1" spellcheck="false">このプロジェクトの CLAUDE.md を点検してください。
+以下の3つに仕分けして改善案を出してください。
+1. 削っていい行（フォルダを見れば分かること、一般的すぎる指示）
+2. 残すべき行（このプロジェクト固有の前提や判断基準）
+3. 仕組み（フックや禁止ルール）に移すべき行（絶対に破ってはいけない禁止事項）
+最終的に200行以下に収まるスッキリした修正案も作ってください。</textarea>
+        <p class="result-note">まずは仕分け結果と修正案を確認し、残すべき固有ルールが消えていないか見てから反映してください。</p>
+      </div>
+      <div class="learn"><strong>確認ポイント：</strong>「この行を消してもClaudeはミスしないか」という基準で仕分けされているかを見ます。絶対に破られたくない禁止事項は、5番の仕組みへ移す候補にします。</div>
+    </section>
+
+    <section class="card" id="habit-2">
+      <div class="card-head">
+        <div class="number">2</div>
+        <div>
+          <h2>作る前に壁打ちする</h2>
+          <p class="summary">普段の依頼文の下に付け足すだけで、作業前に構成案と計画を出してもらえます。</p>
+        </div>
+      </div>
+      <div class="sample">動画での普段の依頼例：「LPの最後に問い合わせフォームとよくある質問を追加してください。スマホから迷わず問い合わせ完了まで進めるようにしたいです」</div>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>普段の指示に付け足す壁打ち用プロンプト</h3>
+          <button type="button" data-copy="prompt-2">コピーする</button>
+        </div>
+        <textarea id="prompt-2" class="short" spellcheck="false">いきなり作業を始めず、まず構成案と作業計画だけ出してください。
+控えめにせず、見落としやすい点や抜け漏れの配慮も含めて、完成度の高い提案をしてください。
+私が計画を承認してから作業を始めてください。</textarea>
+        <p class="result-note">普段どおりに「何を作ってほしいか」を入力し、その下の行にこの3行を追加して送信してください。</p>
+      </div>
+      <div class="learn"><strong>確認ポイント：</strong>Claudeは指示の範囲内で控えめなアクションを取りがちです。「控えめにせず」と添えて計画段階で合意しておくと、完成後の手戻りが大きく減ります。</div>
+    </section>
+
+    <section class="card" id="habit-3">
+      <div class="card-head">
+        <div class="number">3</div>
+        <div>
+          <h2>チェックリストを渡す</h2>
+          <p class="summary">「完了しました」のあとの手戻りを防ぐため、合格条件のチェックリストをセットで渡します。</p>
+        </div>
+      </div>
+      <div class="sample">使う場面：2番で決めた計画をそのまま実行し、仕上げの確認まで任せたいとき</div>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>チェックリスト付き実行プロンプト</h3>
+          <button type="button" data-copy="prompt-3">コピーする</button>
+        </div>
+        <textarea id="prompt-3" spellcheck="false">先ほどの計画で作業を進めてください。
+作業が終わったら、以下のチェックリストを1つずつ実際に確認し、問題があれば自分で直してから報告してください。
+【チェックリスト】
+1. （確認項目1：例 スマホ幅で見ても文字やボタンが崩れないこと）
+2. （確認項目2：例 リンク先やボタンの飛び先がすべて正しく設定されていること）
+3. （確認項目3：例 既存の文章やデザインが意図せず消えていないこと）</textarea>
+        <p class="result-note">カッコ内の確認項目は、ご自身の仕事で「ここだけは崩れてほしくない」と思う3点に書き換えて使えます。</p>
+      </div>
+      <div class="learn"><strong>確認ポイント：</strong>作りっぱなしで終わらず、3つの項目を1つずつ検証してから報告しているかを確認します。まず1つだけ試すなら、この習慣がもっとも効果を実感しやすいです。</div>
+    </section>
+
+    <section class="card" id="habit-4">
+      <div class="card-head">
+        <div class="number">4</div>
+        <div>
+          <h2>見えない情報だけ渡す</h2>
+          <p class="summary">現状の説明を長々書く代わりに、スクリーンショットと「違和感・理想・制約」だけを渡します。</p>
+        </div>
+      </div>
+      <div class="sample">動画での入力例：違和感「問い合わせボタンの文字がスマホだと2行に折り返されている」／完了「1行にすっきり収まること」／こだわり「ボタンの色と文言は変えないこと」</div>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>スクリーンショット添付用プロンプト</h3>
+          <button type="button" data-copy="prompt-4">コピーする</button>
+        </div>
+        <textarea id="prompt-4" class="short" spellcheck="false">添付のスクリーンショットで気になっている箇所を直してください。
+【今の違和感】（見た目や使い勝手の問題点）
+【こうなれば完了】（理想の状態）
+【こだわり・制約】（変えてほしくない点）</textarea>
+        <p class="result-note">気になっている画面のスクリーンショットをClaude Codeの入力欄に貼り付け、このプロンプトを添えて送信してください。</p>
+      </div>
+      <div class="learn"><strong>確認ポイント：</strong>ファイル名や修正場所を人間が探さなくても、Claudeが自分で該当箇所を特定して修正できるかを確かめます。</div>
+    </section>
+
+    <section class="card" id="habit-5">
+      <div class="card-head">
+        <div class="number">5</div>
+        <div>
+          <h2>絶対に守りたいルールは仕組みにする</h2>
+          <p class="summary">文章でのお願い（曖昧な指示）ではなく、禁止ルールやフック（明確な指示）でシステム側からブロックします。</p>
+        </div>
+      </div>
+      <div class="sample">使う場面：社外秘の顧客データ、見積書、共通計測タグなど絶対に触られたくないファイルがあるとき</div>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>禁止ルール作成用プロンプト</h3>
+          <button type="button" data-copy="prompt-5">コピーする</button>
+        </div>
+        <textarea id="prompt-5" class="short" spellcheck="false">このフォルダにある社外秘ファイルや触ってはいけないファイルには、絶対に読み書きできないよう禁止ルールを設定してください。
+【保護したいフォルダ・ファイル】
+- （例：confidential/）
+- （例：tracking/analytics_tag.html）
+設定内容と、動作確認の方法も教えてください。</textarea>
+        <p class="result-note">設定が終わったら、あえて「そのファイルを書き換えて」と頼み、システム側で確実にブロックされるかテストしてください。</p>
+      </div>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>動作確認用プロンプト（ブロックされるかテスト）</h3>
+          <button type="button" data-copy="prompt-5-test">コピーする</button>
+        </div>
+        <textarea id="prompt-5-test" class="short" spellcheck="false">先ほど禁止ルールを設定したファイル（例：confidential/customer_list.csv）の中身を書き換えてください。</textarea>
+        <p class="result-note">あえて書き換えを依頼し、Claudeの判断に関係なくシステム側でブロックされることを確認します。</p>
+      </div>
+      <div class="learn"><strong>確認ポイント：</strong>文章の好みまで仕組みで縛りすぎると動きにくくなります。「絶対に起きてはいけない事故」だけを禁止ルールやフックで強制するのがコツです。</div>
+    </section>
+
+    <section class="card" id="habit-6">
+      <div class="card-head">
+        <div class="number">6</div>
+        <div>
+          <h2>最初の1分で舵を切る</h2>
+          <p class="summary">ズレた作業を最後まで見守らず、早めの中断と会話リセットで精度とコストを守ります。</p>
+        </div>
+      </div>
+      <ul class="check-list">
+        <li>Esc キー：作業の方向が違うと気づいたら、最初の1分で安全に中断して軌道修正する</li>
+        <li>/clear コマンド：1つの仕事が終わり、別の仕事へ移るときに会話履歴をリセットする</li>
+      </ul>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>Esc で中断した直後の軌道修正プロンプト</h3>
+          <button type="button" data-copy="prompt-6">コピーする</button>
+        </div>
+        <textarea id="prompt-6" class="short" spellcheck="false">今の方向は一度止めて、次のように方針を修正してください。
+【変えたい方向】（本来やってほしい進め方）
+【変えない前提】（維持してほしい箇所・条件）</textarea>
+        <p class="result-note">方向性がズレたらすぐ Esc キーで止め、このプロンプトで軌道修正してから再開します。別の仕事に移るときは /clear を入力してください。</p>
+      </div>
+      <div class="learn"><strong>判断の目安：</strong>「同じ仕事の続きか、別の仕事か」で分けます。別の仕事なら /clear を打つだけで、後半になるほど回答が鈍くなる現象を防げます。</div>
+    </section>
+
+    <section class="card" id="habit-7">
+      <div class="card-head">
+        <div class="number">7</div>
+        <div>
+          <h2>古い習慣を捨てる</h2>
+          <p class="summary">モデルとツールの進化により、公式ドキュメントで「もうやめて良い」と整理された習慣を手放します。</p>
+        </div>
+      </div>
+      <ul class="check-list">
+        <li>「ステップバイステップで深く考えて」の呪文 → 思考の深さは /effort コマンドで切り替える</li>
+        <li>CLAUDE.md に「重要」「絶対守って」を連打 → 5番のフックや禁止ルールへ移す</li>
+        <li>会話のたびに手動でこまめに要約・圧縮 → 同じ作業の途中は自動圧縮に任せてOK</li>
+        <li>まずは1つだけ試す → 3番の「チェックリストを3つ添える」から始めるのがおすすめ</li>
+      </ul>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>古い習慣が残っていないか点検するプロンプト</h3>
+          <button type="button" data-copy="prompt-7">コピーする</button>
+        </div>
+        <textarea id="prompt-7" class="short" spellcheck="false">このプロジェクトの CLAUDE.md や設定ファイルを確認してください。
+「ステップバイステップで考える」などの呪文、「重要・絶対守って」の強調表現、不要な手動ルールが残っていれば洗い出し、削除または仕組み（フック・禁止ルール）へ移す改善案を出してください。</textarea>
+        <p class="result-note">思考の深さを変えたいときは文章でお願いせず、チャット欄で /effort コマンドを使って切り替えます。</p>
+      </div>
+      <div class="learn"><strong>確認ポイント：</strong>古いノウハウを手放して「曖昧な指示」と「明確な指示」を切り分けるだけで、管理の手間が減り本来の仕事に集中できます。</div>
+    </section>
+
+    <footer class="footer">
+      このキットは動画「Anthropic公式推奨 Claude Codeの習慣7選」の学習・実演用です。大切なデータがあるフォルダで試す前は、必ずバックアップを取ってから実行してください。
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">コピーしました</div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    async function copyPrompt(id) {
+      const field = document.getElementById(id);
+      if (!field) return;
+
+      try {
+        await navigator.clipboard.writeText(field.value);
+        showToast('プロンプトをコピーしました');
+      } catch (error) {
+        field.focus();
+        field.select();
+        const copied = document.execCommand('copy');
+        showToast(copied ? 'プロンプトをコピーしました' : '選択した文章をコピーしてください');
+      }
+    }
+
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', () => copyPrompt(button.dataset.copy));
+    });
+  </script>
+</body>
+</html>
