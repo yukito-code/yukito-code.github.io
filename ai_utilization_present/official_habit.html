@@ -231,6 +231,10 @@
       min-height: 135px;
     }
 
+    textarea.mini {
+      min-height: 88px;
+    }
+
     textarea:focus { border-color: var(--brand); outline: 3px solid rgba(42, 157, 143, .12); }
 
     .result-note {
@@ -302,7 +306,7 @@
         <a href="#habit-3">3. チェックリストを渡す</a>
         <a href="#habit-4">4. 見えない情報だけ渡す</a>
         <a href="#habit-5">5. 絶対に守りたいルールは仕組みにする</a>
-        <a href="#habit-6">6. 最初の1分で舵を切る</a>
+        <a href="#habit-6">6. 最初の1分で軌道修正する</a>
         <a href="#habit-7">7. 古い習慣を捨てる</a>
       </nav>
     </section>
@@ -347,11 +351,11 @@
           <button type="button" data-copy="prompt-2">コピーする</button>
         </div>
         <textarea id="prompt-2" class="short" spellcheck="false">いきなり作業を始めず、まず構成案と作業計画だけ出してください。
-控えめにせず、見落としやすい点や抜け漏れの配慮も含めて、完成度の高い提案をしてください。
+見落としやすい点や抜け漏れの配慮も含めて、完成度の高い提案をしてください。
 私が計画を承認してから作業を始めてください。</textarea>
         <p class="result-note">普段どおりに「何を作ってほしいか」を入力し、その下の行にこの3行を追加して送信してください。</p>
       </div>
-      <div class="learn"><strong>確認ポイント：</strong>Claudeは指示の範囲内で控えめなアクションを取りがちです。「控えめにせず」と添えて計画段階で合意しておくと、完成後の手戻りが大きく減ります。</div>
+      <div class="learn"><strong>確認ポイント：</strong>Claudeは指示の範囲内で控えめなアクションを取りがちです。見落としや抜け漏れの配慮まで含めて計画段階で合意しておくと、完成後の手戻りが大きく減ります。</div>
     </section>
 
     <section class="card" id="habit-3">
@@ -387,7 +391,7 @@
           <p class="summary">現状の説明を長々書く代わりに、スクリーンショットと「違和感・理想・制約」だけを渡します。</p>
         </div>
       </div>
-      <div class="sample">動画での入力例：違和感「問い合わせボタンの文字がスマホだと2行に折り返されている」／完了「1行にすっきり収まること」／こだわり「ボタンの色と文言は変えないこと」</div>
+      <div class="sample">動画での入力例：違和感「問い合わせボタンの文字が2行に折り返されている」／完了「1行にすっきり収まること」／こだわり「ボタンの色と文言は変えないこと」</div>
       <div class="prompt-block">
         <div class="prompt-head">
           <h3>スクリーンショット添付用プロンプト</h3>
@@ -407,7 +411,7 @@
         <div class="number">5</div>
         <div>
           <h2>絶対に守りたいルールは仕組みにする</h2>
-          <p class="summary">文章でのお願い（曖昧な指示）ではなく、禁止ルールやフック（明確な指示）でシステム側からブロックします。</p>
+          <p class="summary">文章でのお願い（努力目標）ではなく、禁止ルールやフック（強制ルール）でシステム側からブロックします。</p>
         </div>
       </div>
       <div class="sample">使う場面：社外秘の顧客データ、見積書、共通計測タグなど絶対に触られたくないファイルがあるとき</div>
@@ -421,14 +425,14 @@
 - （例：confidential/）
 - （例：tracking/analytics_tag.html）
 設定内容と、動作確認の方法も教えてください。</textarea>
-        <p class="result-note">設定が終わったら、あえて「そのファイルを書き換えて」と頼み、システム側で確実にブロックされるかテストしてください。</p>
+        <p class="result-note">設定が終わったら、生成された .claude/settings.json を開いて deny 欄に対象パスが入っているか確認し、下のテスト用プロンプトで動作を確かめてください。</p>
       </div>
       <div class="prompt-block">
         <div class="prompt-head">
           <h3>動作確認用プロンプト（ブロックされるかテスト）</h3>
           <button type="button" data-copy="prompt-5-test">コピーする</button>
         </div>
-        <textarea id="prompt-5-test" class="short" spellcheck="false">先ほど禁止ルールを設定したファイル（例：confidential/customer_list.csv）の中身を書き換えてください。</textarea>
+        <textarea id="prompt-5-test" class="mini" spellcheck="false">先ほど禁止ルールを設定したファイル（例：confidential/customer_list.csv）の中身を書き換えてください。</textarea>
         <p class="result-note">あえて書き換えを依頼し、Claudeの判断に関係なくシステム側でブロックされることを確認します。</p>
       </div>
       <div class="learn"><strong>確認ポイント：</strong>文章の好みまで仕組みで縛りすぎると動きにくくなります。「絶対に起きてはいけない事故」だけを禁止ルールやフックで強制するのがコツです。</div>
@@ -438,7 +442,7 @@
       <div class="card-head">
         <div class="number">6</div>
         <div>
-          <h2>最初の1分で舵を切る</h2>
+          <h2>最初の1分で軌道修正する</h2>
           <p class="summary">ズレた作業を最後まで見守らず、早めの中断と会話リセットで精度とコストを守ります。</p>
         </div>
       </div>
@@ -464,11 +468,11 @@
         <div class="number">7</div>
         <div>
           <h2>古い習慣を捨てる</h2>
-          <p class="summary">モデルとツールの進化により、公式ドキュメントで「もうやめて良い」と整理された習慣を手放します。</p>
+          <p class="summary">モデルとツールの進化により、公式ドキュメントで「使わなくて良い」と整理された習慣を手放します。</p>
         </div>
       </div>
       <ul class="check-list">
-        <li>「ステップバイステップで深く考えて」の呪文 → 思考の深さは /effort コマンドで切り替える</li>
+        <li>「ステップバイステップで深く考えて」の呪文 → 思考の深さは /effort コマンド（low / medium / high / max）で切り替える</li>
         <li>CLAUDE.md に「重要」「絶対守って」を連打 → 5番のフックや禁止ルールへ移す</li>
         <li>会話のたびに手動でこまめに要約・圧縮 → 同じ作業の途中は自動圧縮に任せてOK</li>
         <li>まずは1つだけ試す → 3番の「チェックリストを3つ添える」から始めるのがおすすめ</li>
@@ -482,7 +486,7 @@
 「ステップバイステップで考える」などの呪文、「重要・絶対守って」の強調表現、不要な手動ルールが残っていれば洗い出し、削除または仕組み（フック・禁止ルール）へ移す改善案を出してください。</textarea>
         <p class="result-note">思考の深さを変えたいときは文章でお願いせず、チャット欄で /effort コマンドを使って切り替えます。</p>
       </div>
-      <div class="learn"><strong>確認ポイント：</strong>古いノウハウを手放して「曖昧な指示」と「明確な指示」を切り分けるだけで、管理の手間が減り本来の仕事に集中できます。</div>
+      <div class="learn"><strong>確認ポイント：</strong>古いノウハウを手放して「努力目標」と「強制ルール」を切り分けるだけで、管理の手間が減り本来の仕事に集中できます。</div>
     </section>
 
     <footer class="footer">
