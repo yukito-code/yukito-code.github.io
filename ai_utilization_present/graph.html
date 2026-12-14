@@ -47,50 +47,20 @@
 
     h1 {
       margin: 0;
-      font-size: clamp(28px, 5vw, 46px);
+      font-size: clamp(28px, 5vw, 44px);
       line-height: 1.25;
       letter-spacing: -.03em;
     }
 
     .lead {
       max-width: 790px;
-      margin: 18px 0 0;
+      margin: 16px 0 0;
       color: var(--muted);
       font-size: 17px;
     }
 
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 24px;
-    }
-
-    .step {
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: var(--soft);
-      font-weight: 700;
-    }
-
-    .step span, .number {
-      display: inline-grid;
-      place-items: center;
-      color: white;
-      background: var(--brand);
-      font-weight: 900;
-    }
-
-    .step span {
-      width: 26px;
-      height: 26px;
-      margin-right: 7px;
-      border-radius: 50%;
-      font-size: 13px;
-    }
-
     .notice {
-      margin-top: 16px;
+      margin: 18px 0 0;
       padding: 12px 16px;
       border-left: 4px solid var(--warn);
       border-radius: 8px;
@@ -100,83 +70,29 @@
     }
 
     .card {
-      margin-top: 28px;
+      margin-top: 24px;
       padding: 30px;
       border-color: var(--line);
       border-radius: 22px;
-      scroll-margin-top: 20px;
     }
-
-    .card-head {
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-    }
-
-    .number {
-      flex: 0 0 46px;
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      font-size: 20px;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: clamp(23px, 3vw, 30px);
-      line-height: 1.35;
-    }
-
-    .summary {
-      margin: 5px 0 0;
-      color: var(--muted);
-    }
-
-    .sample {
-      margin: 20px 0 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      color: #125b47;
-      background: #eaf8f3;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .check-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 20px 0 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .check-list li {
-      padding: 12px 14px;
-      border-radius: 12px;
-      color: #125b47;
-      background: #eaf8f3;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .check-list li::before { content: "✓"; margin-right: 8px; }
-
-    .prompt-block { margin-top: 20px; }
 
     .prompt-head {
       display: flex;
       justify-content: space-between;
       gap: 12px;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
     }
 
-    h3 { margin: 0; font-size: 17px; }
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.35;
+    }
 
     button {
       min-height: 40px;
-      padding: 8px 14px;
+      padding: 8px 16px;
       border: 0;
       border-radius: 10px;
       color: white;
@@ -194,7 +110,7 @@
     textarea {
       display: block;
       width: 100%;
-      min-height: 360px;
+      min-height: 390px;
       resize: vertical;
       padding: 18px;
       border: 1px solid #cdd5e2;
@@ -207,23 +123,14 @@
     textarea:focus { border-color: var(--brand); outline: 3px solid rgba(42, 157, 143, .12); }
 
     .result-note {
-      margin: 12px 0 0;
+      margin: 14px 0 0;
       color: var(--muted);
       font-size: 14px;
     }
 
-    .learn {
-      margin-top: 18px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: var(--soft);
-    }
-
-    .learn strong { color: var(--brand-dark); }
-
     .footer {
-      margin-top: 30px;
-      padding: 22px;
+      margin-top: 28px;
+      padding: 20px 22px;
       border-radius: 16px;
       color: var(--muted);
       background: #eef1f7;
@@ -251,9 +158,8 @@
     @media (max-width: 720px) {
       .page { width: min(100% - 20px, 1080px); padding-top: 20px; }
       .hero, .card { padding: 22px 18px; border-radius: 18px; }
-      .steps, .check-list { grid-template-columns: 1fr; }
       .prompt-head { align-items: flex-start; }
-      textarea { min-height: 320px; padding: 14px; }
+      textarea { min-height: 340px; padding: 14px; }
     }
   </style>
 </head>
@@ -261,30 +167,16 @@
   <main class="page">
     <section class="hero">
       <h1>ハーネス・ループ・グラフ<br>設計＆図解プロンプト</h1>
-      <p class="lead">普段作業しているClaude Code・Codexのチャットに貼り付けるだけで、これまでのやり取りを「ハーネス・ループ・グラフ」の3つに整理し、ブラウザで見られるボックスと矢印の設計図（HTML）として出力する専用プロンプトです。</p>
-      <div class="steps" aria-label="使い方">
-        <div class="step"><span>1</span>普段どおり作業したチャットを開く</div>
-        <div class="step"><span>2</span>プロンプトをコピーして貼り付ける</div>
-        <div class="step"><span>3</span>出力されたHTMLをブラウザで開く</div>
-      </div>
+      <p class="lead">普段作業しているClaude Code・Codexのチャットに貼り付けるだけで、これまでのやり取りを「ハーネス・ループ・グラフ」の3つに整理し、ブラウザで見られるボックスと矢印の設計図（HTML）として出力するプロンプトです。</p>
       <p class="notice"><strong>重要：</strong>実在する顧客情報、個人情報、認証情報、APIキーが含まれるやり取りは避けるか、機密情報を伏せてから実行してください。このプロンプトは既存のファイルやフォルダを変更せず、設計案と図解HTMLの作成だけを行います。</p>
     </section>
 
-    <section class="card" id="prompt-blueprint">
-      <div class="card-head">
-        <div class="number">1</div>
-        <div>
-          <h2>いまの作業をハーネス・ループ・グラフに図解する</h2>
-          <p class="summary">普段のやり取りを振り返り、作業環境（ハーネス）・確認と修正（ループ）・全体の流れ（グラフ）を1枚の設計図として可視化します。</p>
-        </div>
+    <section class="card">
+      <div class="prompt-head">
+        <h2>設計＆図解用プロンプト</h2>
+        <button type="button" data-copy="prompt-1">コピーする</button>
       </div>
-      <div class="sample">使う場面：AIと何度か修正を重ねながら進めた仕事を、次回から安定して再現できる形に整理したいとき</div>
-      <div class="prompt-block">
-        <div class="prompt-head">
-          <h3>設計＆図解用プロンプト</h3>
-          <button type="button" data-copy="prompt-1">コピーする</button>
-        </div>
-        <textarea id="prompt-1" spellcheck="false">ここまでのやり取りを振り返って、この作業を次回から安定して回せるように
+      <textarea id="prompt-1" spellcheck="false">ここまでのやり取りを振り返って、この作業を次回から安定して回せるように
 「ハーネス・ループ・グラフ」の3つで整理し、視覚的な設計図を作ってください。
 
 既存のファイルやフォルダは変更せず、設計案と図解の作成だけを行ってください。
@@ -305,29 +197,11 @@
 - ボックス・テキスト・矢印を使った見やすいライトテーマの図解にし、日本語が枠からはみ出ないレイアウトにしてください。
 - 「全体の流れ（グラフ）」「確認と修正の枠（ループ）」「各工程の素材・手順（ハーネス）」「人が判断する箇所」が色と枠線で一目で分かるようにし、凡例も入れてください。
 - 作成したら、ファイルパスとブラウザでの開き方を案内してください。</textarea>
-        <p class="result-note">出力された「workflow_blueprint.html」をダブルクリック（またはブラウザへドラッグ＆ドロップ）すると、ボックスと矢印の設計図が表示されます。</p>
-      </div>
-      <div class="learn"><strong>確認ポイント：</strong>会話の中で自分が出した修正指示が「ループのOK基準」として整理されているか、そして「人間が判断するタイミング」が工程の中に明確に置かれているかを確認してみてください。</div>
-    </section>
-
-    <section class="card" id="how-to-read">
-      <div class="card-head">
-        <div class="number">2</div>
-        <div>
-          <h2>出力された図解の見方と最初の一歩</h2>
-          <p class="summary">最初から全体を一気に仕組み化しようとせず、図解を見ながら一番手戻りが多い場所から取り入れるのがおすすめです。</p>
-        </div>
-      </div>
-      <ul class="check-list">
-        <li>ハーネス：フォルダ探しや手順が毎回ブレるなら、置き場所と手順（Skill）から整える</li>
-        <li>ループ：誤字やズレなどの細かなミスが残るなら、OK基準と再確認の1往復から組む</li>
-        <li>グラフ：引き継ぎや公開前で毎回止まるなら、順番・分岐・合流と人の確認位置を決める</li>
-        <li>最初の一歩：図解の中で「一番よく手直ししている1作業」だけ選んで試してみる</li>
-      </ul>
+      <p class="result-note">出力された「workflow_blueprint.html」をダブルクリック（またはブラウザへドラッグ＆ドロップ）すると、ボックスと矢印の設計図が表示されます。</p>
     </section>
 
     <footer class="footer">
-      このページは動画「ハーネス・ループ・グラフの違いをYouTube動画制作の実例で解説」の視聴者向けプレゼントです。既存のファイルやフォルダを直接書き換えない設計ですが、大切なデータがあるフォルダで試す前はバックアップを取っておくと安心です。
+      このページは動画「ハーネス・ループ・グラフ」の視聴者向けプレゼントです。既存のファイルやフォルダを直接書き換えない設計ですが、大切なデータがあるフォルダで試す前はバックアップを取っておくと安心です。
     </footer>
   </main>
 
