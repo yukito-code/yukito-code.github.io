@@ -43,7 +43,7 @@ const K = {
   cmd: s => s.v.every(x => chatCmd(x[2])) ? cw(s.v.map(([, h, c]) => `${h ? `<div class="lab">${T(h)}</div>` : ''}${me(c, 1)}`).join('') + mini) : s.v.map(([i, h, c]) => `${h ? `<div class="lb">${ic(i)}${T(h)}</div>` : ''}${copy(c)}`).join(''),
   prompt: s => cw(Array.isArray(s.p) ? s.p.map(p => me(p, 1)).join('') + mini : (s.p.split('\n').length < 6 ? hello : '') + inp(s.p)),
   app: s => cw((s.v?.length ? s.v.map(([w, t]) => w === 'me' ? me(t) : ai(t)).join('') : hello) + inp(s.box || (CX ? '何でもどうぞ' : 'Claude にやってほしいことを書く'), { v: CX ? cxv.map((x, i) => [s.loc, s.dir, s.mode, s.model][i] || x) : ['Local', s.dir || 'フォルダ', s.mode || 'Auto', s.model || 'Opus 5.5'], on: s.on, t: s.box }), 1) + '<p class="cap">配置を簡単にした画面イメージです。実際の画面は更新で変わることがあります。</p>',
-  shot: s => `<div class="shot"><figure><img src="img/${s.src}" alt="${attr(s.alt)}"></figure><ul>${s.v.map(x => `<li>${T(x)}</li>`).join('')}</ul></div>`,
+  shot: s => `<div class="shot${s.w ? ' wd' : ''}"${s.s ? ` style="--s:${s.s}"` : ''}><figure>${s.src.startsWith('ss_') ? `<a href="img/${s.src}" target="_blank" rel="noopener" title="押すと大きく開きます">` : ''}<img src="img/${s.src}" alt="${attr(s.alt)}">${s.src.startsWith('ss_') ? '</a>' : ''}</figure><ul>${s.v.map(x => `<li>${T(x)}</li>`).join('')}</ul></div>`,
   shot2: s => `<div class="shot" style="--s:1fr 1fr">${s.v.map(([c, f]) => `<figure><figcaption>${T(c)}</figcaption><img src="img/${f}" alt="${attr(c)}"></figure>`).join('')}</div>`,
   phone2: s => `<div class="shot sp2">${s.im.map(([c, f]) => `<figure><figcaption>${T(c)}</figcaption><img src="img/${f}" alt="${attr(c)}"></figure>`).join('')}<ul>${s.v.map(x => `<li>${T(x)}</li>`).join('')}</ul></div>`,
   talk: s => cw(s.v.map(([w, t]) => w === 'me' ? me(t) : ai(t)).join('') + mini),

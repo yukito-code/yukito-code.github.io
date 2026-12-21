@@ -133,3 +133,4 @@ a{color:var(--deep)}button{font:inherit;color:inherit;cursor:pointer}h1,h2,h3,p,
 @media(max-width:640px){.cx.cw{grid-template-columns:3.8em 1fr}.cx .cwb{gap:.9em}.cx .cwb span{font-size:1.15em}.cx .cws{padding:.9em .3em}.cx .cws span{font-size:14px;padding:6px}.cxb{gap:1.2em;margin:0 .6em -1.2em;padding-left:1em;padding-right:1em;flex-wrap:wrap}.inp .cxr{flex-wrap:wrap;gap:.8em}.cxr .cb{order:5}.top .oth{font-size:0;gap:0}.top .oth img{width:30px;height:30px}}
 @media(min-width:641px){.tb thead th:first-child{white-space:nowrap}}
 @media(max-width:640px){.cxb{gap:.9em;padding-left:.8em;padding-right:.8em}.cxb span{font-size:1.18em}.inp .cxr{gap:.55em}.cxr>span:not(.pl,.snd){font-size:1.2em}.cxr img[src*=microphone]{display:none}}
+@media(min-width:641px){.shot.wd{grid-template-columns:1fr;gap:1.4em}.wd ul{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4em}.wd li{border:0;padding:.2em 0;font-weight:600}}
