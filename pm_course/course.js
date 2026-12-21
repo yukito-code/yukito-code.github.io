@@ -32,6 +32,14 @@ const K = {
   doc: s => `<div class="dc${s.side ? '' : ' one'}" style="--k:${s.kw || 3}em"><div class="win">${bar(s.w, s.i || 'doc', s.copy)}<dl>${s.v.map(([h, d, i]) => `<div><dt>${T(h)}</dt><dd>${T(d)}</dd>${ic(i)}</div>`).join('')}</dl></div>${s.side ? `<ul>${s.side.map(x => `<li>${T(x)}</li>`).join('')}</ul>` : ''}</div>`,
   // チャット：v=[{h, i, w, m:[[名前, 文, 自分か]]}]。名前が空なら時間の経過
   chat: s => `<div class="ch2${s.v.length < 2 ? ' one' : ''}">${s.v.map(x => `<div>${x.h ? `<h3>${ic(x.i)}${T(x.h)}</h3>` : ''}<div class="win">${bar(x.w, 'chat')}<div class="msgs">${x.m.map(([n, t, my]) => n ? `<div class="msg${my ? ' my' : ''}"><span>${T(n)}</span><p>${T(t)}</p></div>` : `<p class="mm">${T(t)}</p>`).join('')}</div></div></div>`).join('')}</div>`,
+  // 表計算の画面
+  sheet: s => `<div class="win sh">${bar(s.w, 'table', s.copy)}${K.table(s)}</div>`,
+  // 工程表：全 s.w 週。種類は plan 予定 / done 完了 / late 遅れ / hot 注目 / mile 節目
+  gantt: s => { const w = s.w || 16; return `<div class="gan" style="--w:${w}"><div class="gh"><span></span>${Array.from({ length: w }, (_, i) => `<i${s.now === i + 1 ? ' class="now"' : ''}>${i + 1}</i>`).join('')}</div>${s.v.map(([t, a, b, c, x]) => `<div class="gr"><strong>${T(t)}</strong><span class="${c || 'plan'}" style="--a:${+a};--b:${+b + 1}">${T(x)}</span></div>`).join('')}<p>数字は週${s.now ? `。色の付いた${s.now}週目が、いま` : ''}</p></div>`; },
+  // 進み具合の棒 '名前|数字|補足|hot'
+  bars: s => `<ul class="brs">${s.v.map(([t, p, d, c]) => `<li><strong>${T(t)}</strong><div><i class="${c || ''}" style="width:${p / (s.max || 100) * 100}%"></i></div><b>${s.u === '' && !s.max ? '' : p + (s.u ?? '%')}</b>${d ? `<span>${T(d)}</span>` : ''}</li>`).join('')}</ul>`,
+  // 体制図：1行が1段。'名前/役割|名前/役割'
+  org: s => `<div class="org">${s.v.map(r => `<div>${r.map(x => { const [a, b, h] = x.split('/'); return `<p${h ? ' class="hl"' : ''}><strong>${T(a)}</strong><span>${T(b)}</span></p>`; }).join('')}</div>`).join('')}</div>`,
   quiz: s => `<div class="qz"><p>${T(s.p)}</p><div>${s.v.map((x, i) => `<button type="button" data-q="${i}" aria-pressed="${st.q[cur.id] === i}"${st.q[cur.id] === i ? ' class="on"' : ''}><i>${'ABCD'[i]}</i><span>${T(x)}</span><small>${st.q[cur.id] === i ? 'あなたの答え' : ''}</small></button>`).join('')}</div></div>`,
   answer: s => `<ul class="an">${s.v.map(([h, d], i) => `<li${s.best === i ? ' class="best"' : ''}><i>${'ABCD'[i]}</i><div><strong>${T(h)}</strong><span>${T(d)}</span></div><small>${[s.best === i ? 'おすすめ' : '', st.q[cur.id] === i ? 'あなたの答え' : ''].filter(Boolean).join('<br>')}</small></li>`).join('')}</ul>`,
   recap: s => `<ul>${s.v.map(x => `<li>${T(x)}</li>`).join('')}</ul>${s.try ? `<div class="try"><strong>やってみよう</strong><p>${T(s.try)}</p></div>` : ''}`,
