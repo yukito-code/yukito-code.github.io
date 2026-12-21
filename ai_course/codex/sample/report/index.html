@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ja">
+<head><meta name="robots" content="noindex">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>修理記録の月別集計｜2026年10月〜12月</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #203332;
+      --muted: #526966;
+      --paper: #f3f6f4;
+      --line: #dce6e2;
+      --oct: #b4c8c5;
+      --nov: #709a96;
+      --dec: #176d62;
+      --plot-height: 240px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page {
+      max-width: 1100px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      margin: 0 auto;
+      padding: 23px 32px 15px;
+    }
+    header { margin-bottom: 18px; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      margin: 0 0 8px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--dec);
+    }
+    h1 {
+      font-size: 31px;
+      line-height: 1.45;
+      letter-spacing: -.025em;
+      margin: 0 0 5px;
+    }
+    h1 strong { color: var(--dec); }
+    .lead {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 18px 25px 16px;
+      box-shadow: 0 3px 12px #233f3510;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 19px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0;
+      font-weight: 700;
+    }
+    .legend {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      background: var(--color);
+    }
+    .oct { --color: var(--oct); }
+    .nov { --color: var(--nov); }
+    .dec { --color: var(--dec); }
+    .chart {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      column-gap: 10px;
+      position: relative;
+      padding-top: 13px;
+    }
+    .axis {
+      height: var(--plot-height);
+      position: relative;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+    }
+    .axis span {
+      position: absolute;
+      right: 0;
+      bottom: calc(var(--tick) * 100% / 70);
+      transform: translateY(50%);
+    }
+    .unit {
+      position: absolute;
+      top: -26px;
+      right: 0;
+      font-size: 11px;
+    }
+    .plot { position: relative; }
+    .gridlines {
+      height: var(--plot-height);
+      position: absolute;
+      inset: 0 0 auto;
+      pointer-events: none;
+    }
+    .gridlines i {
+      position: absolute;
+      display: block;
+      width: 100%;
+      bottom: calc(var(--tick) * 100% / 70);
+      border-top: 1px solid #e6eeeb;
+    }
+    .gridlines i:first-child { border-color: #9bafaa; }
+    .groups {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .group { min-width: 0; }
+    .bars {
+      height: var(--plot-height);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 10px;
+    }
+    .bar {
+      height: calc(var(--value) * 100% / 70);
+      width: min(46px, 26%);
+      border-radius: 5px 5px 0 0;
+      background: var(--color);
+      position: relative;
+    }
+    .bar .value {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding-bottom: 3px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .bar.dec .value { color: var(--dec); }
+    .group-label {
+      text-align: center;
+      padding: 10px 3px 0;
+      line-height: 1.45;
+    }
+    .group-label b {
+      font-size: 14px;
+      display: block;
+    }
+    .group-label small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .monthly {
+      display: grid;
+      grid-template-columns: 1.05fr repeat(3, 1fr) 1.15fr;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 13px;
+      background: #e5eeea;
+      border: 1px solid #d8e5de;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .monthly h2 {
+      align-self: center;
+      padding-left: 20px;
+      font-size: 15px;
+    }
+    .metric {
+      padding: 11px 15px;
+      border-left: 1px solid #cadbd4;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .metric strong {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .metric.total { background: var(--dec); color: #e2f1ec; }
+    .metric.total strong { color: white; }
+    footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding-top: 11px;
+      margin-top: auto;
+      color: var(--muted);
+    }
+    .check {
+      font-size: 12px;
+      margin: 0;
+    }
+    .check strong { color: var(--dec); }
+    .note { margin: 0; font-size: 11px; }
+    @media (max-width: 750px) {
+      .page { padding: 20px 14px; }
+      h1 { font-size: 25px; }
+      .card { padding: 15px 12px; }
+      .chart-header { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .chart { grid-template-columns: 24px 1fr; column-gap: 6px; }
+      .bars { gap: 4px; padding: 0 3px; }
+      .bar .value { font-size: 12px; }
+      .group-label b { font-size: 11px; }
+      .monthly { grid-template-columns: repeat(2, 1fr); }
+      .monthly h2 { grid-column: 1 / -1; padding: 9px 14px; }
+    }
+    @media print {
+      body { background: white; }
+      * { print-color-adjust: exact; }
+      .page { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">修理記録の集計　2026年10月〜12月</p>
+      <h1>まるごと点検が18件から39件へ、<strong>＋21件</strong></h1>
+      <p class="lead">10月から12月にかけて、まるごと点検の件数が最も大きく変化しました。</p>
+    </header>
+
+    <section class="card" aria-labelledby="chart-title">
+      <div class="chart-header">
+        <h2 id="chart-title">修理の種類別・月別件数</h2>
+        <div class="legend" aria-label="各種類の棒は左から10月、11月、12月">
+          <span><i class="swatch oct"></i>10月</span>
+          <span><i class="swatch nov"></i>11月</span>
+          <span><i class="swatch dec"></i>12月</span>
+        </div>
+      </div>
+
+      <div class="chart">
+        <div class="axis" aria-hidden="true">
+          <div class="unit">件</div>
+          <span style="--tick:70">70</span>
+          <span style="--tick:60">60</span>
+          <span style="--tick:50">50</span>
+          <span style="--tick:40">40</span>
+          <span style="--tick:30">30</span>
+          <span style="--tick:20">20</span>
+          <span style="--tick:10">10</span>
+          <span style="--tick:0">0</span>
+        </div>
+        <div class="plot">
+          <div class="gridlines" aria-hidden="true">
+            <i style="--tick:0"></i><i style="--tick:10"></i><i style="--tick:20"></i><i style="--tick:30"></i>
+            <i style="--tick:40"></i><i style="--tick:50"></i><i style="--tick:60"></i><i style="--tick:70"></i>
+          </div>
+          <div class="groups">
+            <div class="group" role="group" aria-label="パンク修理">
+              <div class="bars">
+                <div class="bar oct" style="--value:62" role="img" aria-label="10月 62件"><span class="value">62</span></div>
+                <div class="bar nov" style="--value:55" role="img" aria-label="11月 55件"><span class="value">55</span></div>
+                <div class="bar dec" style="--value:48" role="img" aria-label="12月 48件"><span class="value">48</span></div>
+              </div>
+              <div class="group-label"><b>パンク修理</b><small>計 165件</small></div>
+            </div>
+            <div class="group" role="group" aria-label="まるごと点検">
+              <div class="bars">
+                <div class="bar oct" style="--value:18" role="img" aria-label="10月 18件"><span class="value">18</span></div>
+                <div class="bar nov" style="--value:26" role="img" aria-label="11月 26件"><span class="value">26</span></div>
+                <div class="bar dec" style="--value:39" role="img" aria-label="12月 39件"><span class="value">39</span></div>
+              </div>
+              <div class="group-label"><b>まるごと点検</b><small>計 83件</small></div>
+            </div>
+            <div class="group" role="group" aria-label="ブレーキ調整">
+              <div class="bars">
+                <div class="bar oct" style="--value:21" role="img" aria-label="10月 21件"><span class="value">21</span></div>
+                <div class="bar nov" style="--value:24" role="img" aria-label="11月 24件"><span class="value">24</span></div>
+                <div class="bar dec" style="--value:19" role="img" aria-label="12月 19件"><span class="value">19</span></div>
+              </div>
+              <div class="group-label"><b>ブレーキ調整</b><small>計 64件</small></div>
+            </div>
+            <div class="group" role="group" aria-label="タイヤ交換">
+              <div class="bars">
+                <div class="bar oct" style="--value:9" role="img" aria-label="10月 9件"><span class="value">9</span></div>
+                <div class="bar nov" style="--value:12" role="img" aria-label="11月 12件"><span class="value">12</span></div>
+                <div class="bar dec" style="--value:14" role="img" aria-label="12月 14件"><span class="value">14</span></div>
+              </div>
+              <div class="group-label"><b>タイヤ交換</b><small>計 35件</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="monthly" aria-labelledby="month-title">
+      <h2 id="month-title">月別合計</h2>
+      <div class="metric">10月 <span><strong>110</strong> 件</span></div>
+      <div class="metric">11月 <span><strong>117</strong> 件</span></div>
+      <div class="metric">12月 <span><strong>120</strong> 件</span></div>
+      <div class="metric total">総合計 <span><strong>347</strong> 件</span></div>
+    </section>
+
+    <footer>
+      <p class="check"><strong>✓ 件数確認済み</strong>　集計合計 347件 ＝ 元データ 347行（ヘッダー行を除く）</p>
+      <p class="note">講座の見本として作った架空の数字です</p>
+    </footer>
+  </main>
+</body>
+</html>

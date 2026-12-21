@@ -3,7 +3,7 @@
 document.documentElement.dataset.theme = window.COURSE.theme || '';
 const C = window.COURSE, app = document.getElementById('app'), KEY = 'course:' + C.id;
 // アイコン：Phosphor Icons（塗りつぶし・MIT）と、ツール自身のロゴ。大きく見せる時は講座の色で塗る
-const A = '../assets/ic/', LOGO = 'apple claude claudecode drive excel gcal github gmail gsheets notion powerpoint slack windows word'.split(' ');
+const A = '../assets/ic/', LOGO = 'apple chatgpt claude claudecode codex drive excel gcal github gmail gsheets notion openai powerpoint slack windows word'.split(' ');
 const all = C.chapters.flatMap((c, ci) => c.lessons.map((l, li) => ({ ...l, c, ci, id: `${ci + 1}-${li + 1}` })));
 all.forEach((l, i) => l.no = i + 1);
 let st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -16,16 +16,20 @@ const T = s => esc(s ?? '').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*
 const ic = n => n ? `<img src="${A}${n}.svg" alt="">` : '';
 const big = n => !n || LOGO.includes(n) || n === 'check' || n === 'warning' ? ic(n) : `<i class="mi" style="--m:url('${new URL(A + n + '.svg', location.href)}')"></i>`;
 const copy = t => `<div class="cp"><pre>${esc(t)}</pre><button type="button" data-copy="${attr(t)}">コピー</button></div>`;
-// Claude の画面（動画の CLW・INP・ME・REP と同じ形）
+// 疑似画面。CX が真なら Codex のアプリ、偽なら Claude のアプリ（動画の CLW・INP・ME・REP と同じ形）
+const CX = C.theme === 'codex';
 const cb = t => `<button type="button" class="cb" data-copy="${attr(t)}">コピー</button>`;
-const snd = `${ic('ui-microphone')}<span class="snd">${ic('ui-send')}</span>`;
-const hello = `<div class="hello">${ic('claude')}何について考えましょうか？</div>`;
-const inp = (t, row) => `<div class="inp"><p${row && !row.t ? ' class="ph"' : ''}>${T(t)}</p><div>${row ? `<div class="row">${row.v.map((x, i) => `<span${row.on === i ? ' class="on"' : ''}>${esc(x)}</span>`).join('')}</div>` : `<span class="pl">＋</span>${cb(t)}`}${snd}</div></div>`;
-const mini = `<div class="inp mini"><p class="ph">Claude に返信</p><div>${snd}</div></div>`;
+const snd = CX ? `${ic('cx-microphone')}<span class="snd">${ic('cx-arrow-up')}</span>` : `${ic('ui-microphone')}<span class="snd">${ic('ui-send')}</span>`;
+const hello = CX ? `<div class="hello">${ic('cx-mark')}何に取り組みますか？</div>` : `<div class="hello">${ic('claude')}何について考えましょうか？</div>`;
+// Codex：上の帯（場所・プロジェクト）と入力欄（承認・モデル）。row.on は 0 場所、1 プロジェクト、2 承認、3 モデル
+const cxv = ['このコンピューター', 'プロジェクト', '承認を求める', 'GPT-6.2 Sol 中'];
+const cxi = (t, row = { v: cxv, t }, c = 1) => { const v = row.v.map((x, i) => `<span${row.on === i ? ' class="on"' : ''}>${i < 2 ? ic(i ? 'cx-folder' : 'cx-laptop') : ''}${esc(x)}</span>`); return `<div class="cxi"><div class="cxb">${v[0]}${v[1]}</div><div class="inp"><p${row.t ? '' : ' class="ph"'}>${T(t)}</p><div class="cxr"><span class="pl">＋</span>${v[2]}${c ? cb(t) : ''}<i></i>${v[3]}${snd}</div></div></div>`; };
+const inp = (t, row) => CX ? cxi(t, row, !row) : `<div class="inp"><p${row && !row.t ? ' class="ph"' : ''}>${T(t)}</p><div>${row ? `<div class="row">${row.v.map((x, i) => `<span${row.on === i ? ' class="on"' : ''}>${esc(x)}</span>`).join('')}</div>` : `<span class="pl">＋</span>${cb(t)}`}${snd}</div></div>`;
+const mini = `<div class="inp mini"><p class="ph">${CX ? '何でもどうぞ' : 'Claude に返信'}</p><div>${snd}</div></div>`;
 const me = (t, c) => `<div class="me"><p>${T(t)}</p>${c ? cb(t) : ''}</div>`;
-const ai = t => `<div class="ai">${ic('claude')}<p>${T(t)}</p></div>`;
-const cw = (main, tab) => `<div class="cw"><div class="cwb">${ic('ui-sidebar-simple')}${ic('ui-arrow-left')}${ic('ui-arrow-right')}<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg><svg viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2"/></svg><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div class="cws"><p>${ic('claude')}Claude</p>${tab ? '<div class="tab"><i>チャット</i><i>Cowork</i><i class="on">Code</i></div>' : ''}${[['plus', '新規作成'], ['magnifying-glass', '検索'], ['folders', 'プロジェクト'], ['books', 'ライブラリ'], ['plugs', 'プラグイン']].map(([i, t], j) => `<span${j ? '' : ' class="on"'}>${ic('ui-' + i)}${t}</span>`).join('')}</div><div class="cwm">${main}</div></div>`;
-const chatCmd = c => /^(\/|ultrathink)/.test(c);
+const ai = t => `<div class="ai">${CX ? '' : ic('claude')}<p>${T(t)}</p></div>`;
+const cw = (main, tab) => CX ? `<div class="cw cx"><div class="cwb">${ic('cx-sidebar-simple')}${ic('cx-arrow-left')}${ic('cx-arrow-right')}<span>ファイル</span><span>編集</span><span>表示</span><span>ヘルプ</span><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg><svg viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2"/></svg><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div class="cws">${['house', 'cards', 'calendar-check', 'at', 'dots-three', 'git-pull-request', 'squares-four'].map((i, j) => `<span${j ? '' : ' class="on"'}>${ic('cx-' + i)}</span>`).join('')}</div><div class="cwm">${main}</div></div>` : `<div class="cw"><div class="cwb">${ic('ui-sidebar-simple')}${ic('ui-arrow-left')}${ic('ui-arrow-right')}<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg><svg viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2"/></svg><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div class="cws"><p>${ic('claude')}Claude</p>${tab ? '<div class="tab"><i>チャット</i><i>Cowork</i><i class="on">Code</i></div>' : ''}${[['plus', '新規作成'], ['magnifying-glass', '検索'], ['folders', 'プロジェクト'], ['books', 'ライブラリ'], ['plugs', 'プラグイン']].map(([i, t], j) => `<span${j ? '' : ' class="on"'}>${ic('ui-' + i)}${t}</span>`).join('')}</div><div class="cwm">${main}</div></div>`;
+const chatCmd = c => /^([/$@]|ultrathink)/.test(c);
 const ck = id => `<i class="ck${st.done[id] ? ' on' : ''}"></i>`;
 
 const K = {
@@ -38,7 +42,7 @@ const K = {
   flow: s => `<ol class="flw">${s.v.map(([i, h, d]) => `<li>${ic(i)}<strong>${T(h)}</strong>${d ? `<span>${T(d)}</span>` : ''}</li>`).join('')}</ol>${s.back ? `<div class="back"><span>${T(s.back)}</span></div>` : ''}`,
   cmd: s => s.v.every(x => chatCmd(x[2])) ? cw(s.v.map(([, h, c]) => `${h ? `<div class="lab">${T(h)}</div>` : ''}${me(c, 1)}`).join('') + mini) : s.v.map(([i, h, c]) => `${h ? `<div class="lb">${ic(i)}${T(h)}</div>` : ''}${copy(c)}`).join(''),
   prompt: s => cw(Array.isArray(s.p) ? s.p.map(p => me(p, 1)).join('') + mini : (s.p.split('\n').length < 6 ? hello : '') + inp(s.p)),
-  app: s => cw((s.v?.length ? s.v.map(([w, t]) => w === 'me' ? me(t) : ai(t)).join('') : hello) + inp(s.box || 'Claude にやってほしいことを書く', { v: ['Local', s.dir || 'フォルダ', s.mode || 'Auto', s.model || 'Opus 5.5'], on: s.on, t: s.box }), 1) + '<p class="cap">配置を簡単にした画面イメージです。実際の画面は更新で変わることがあります。</p>',
+  app: s => cw((s.v?.length ? s.v.map(([w, t]) => w === 'me' ? me(t) : ai(t)).join('') : hello) + inp(s.box || (CX ? '何でもどうぞ' : 'Claude にやってほしいことを書く'), { v: CX ? cxv.map((x, i) => [s.loc, s.dir, s.mode, s.model][i] || x) : ['Local', s.dir || 'フォルダ', s.mode || 'Auto', s.model || 'Opus 5.5'], on: s.on, t: s.box }), 1) + '<p class="cap">配置を簡単にした画面イメージです。実際の画面は更新で変わることがあります。</p>',
   shot: s => `<div class="shot"><figure><img src="img/${s.src}" alt="${attr(s.alt)}"></figure><ul>${s.v.map(x => `<li>${T(x)}</li>`).join('')}</ul></div>`,
   shot2: s => `<div class="shot" style="--s:1fr 1fr">${s.v.map(([c, f]) => `<figure><figcaption>${T(c)}</figcaption><img src="img/${f}" alt="${attr(c)}"></figure>`).join('')}</div>`,
   phone2: s => `<div class="shot sp2">${s.im.map(([c, f]) => `<figure><figcaption>${T(c)}</figcaption><img src="img/${f}" alt="${attr(c)}"></figure>`).join('')}<ul>${s.v.map(x => `<li>${T(x)}</li>`).join('')}</ul></div>`,
@@ -56,7 +60,7 @@ const next = () => all.find(l => l.id === st.last?.id && !st.done[l.id]) || all.
 function home() {
   cur = null; document.body.className = ''; document.title = C.title;
   const d = count(), nx = next();
-  app.innerHTML = `<header class="top"><a href="#/">${ic(C.icon)}${C.title}</a></header><main class="home">
+  app.innerHTML = `<header class="top"><a href="#/">${ic(C.icon)}${C.title}</a>${C.other ? `<a class="oth" href="${C.other.u}">${ic(C.other.i)}${T(C.other.t)}</a>` : ''}</header><main class="home">
   <div class="hero"><div><h1>${T(C.lead)}</h1><p>${T(C.desc.replace('%N%', all.length))}</p></div><div class="prog"><span>全${all.length}回のうち ${d}回を完了</span><div class="bar"><i style="width:${d / all.length * 100}%"></i></div><a class="go" href="#/${nx.id}">${d === all.length ? '最初から見直す' : d || st.last ? '続きから読む' : '最初から読む'}</a></div></div>
   ${C.chapters.map((c, ci) => `<section class="chap"><div>${big(c.i)}<h2>${T(c.t)}</h2><p>${T(c.d)}</p></div><div class="les">${all.filter(l => l.ci === ci).map(l => `<a href="#/${l.id}">${ck(l.id)}<span><em>${l.no}</em>${T(l.t)}</span><small>${l.s.length + 1}枚</small></a>`).join('')}</div></section>`).join('')}
   <footer class="foot">${T(C.foot)}</footer></main>`;
