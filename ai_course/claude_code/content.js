@@ -2,12 +2,12 @@
    スライドの k は course.js の K を参照。n はスライドの下に出る説明文、m はくわしい説明 [見出し, 本文]。色は theme で選ぶ。i は assets/ic/ のアイコン名 */
 window.COURSE = {
 id: "claude_code_4",
-title: "Claude Code 無料講座",
+title: "ゼロからの Claude Code 実践講座",
 icon: "claudecode",
 checked: "2026年12月21日",
 docs: "https://code.claude.com/docs/ja/",
-lead: "Claude Code を、\nゼロから仕事で使えるまで",
-desc: "全%N%回の講義で、料金、インストール、各機能から、スライドづくり、AI社員、Webサイトの公開まで学べます。そのまま使える頼み方と、やり取りの例つきです。専門知識はいりません。",
+lead: "ゼロからの\nClaude Code 実践講座",
+desc: "全%N%回の講義で、料金、インストール、各機能から、スライドづくり、AI社員、Webサイトの公開まで学べます。そのまま使える頼み方と、やり取りの例つきです。専門知識も登録もいりません。無料で読めます。",
 foot: "Claude Code・Codex活用術【東大卒AI事業家ゆきと】の無料講座です。料金と機能は2026年12月21日時点の公式情報で確認しています。Claude と Claude Code は Anthropic の製品で、この講座は Anthropic の公式講座ではありません。",
 theme: "claude",
 other: {"t":"Codex 編","u":"../codex/","i":"codex"},
