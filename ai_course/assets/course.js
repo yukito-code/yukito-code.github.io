@@ -1,7 +1,8 @@
 /* 講座サイト共通の動き。中身は各コースの content.js（window.COURSE）に書く */
 (() => {
 const C = window.COURSE, app = document.getElementById('app'), KEY = 'course:' + C.id;
-const A = '../assets/icons/';
+// アイコン：Phosphor Icons（塗りつぶし・MIT）と、ツール自身のロゴ。--teal の付くものは大きく見せる時の色
+const A = '../assets/ic/', LOGO = 'apple claude claudecode drive excel gcal github gmail gsheets notion powerpoint slack windows word'.split(' ');
 const all = C.chapters.flatMap((c, ci) => c.lessons.map((l, li) => ({ ...l, c, ci, id: `${ci + 1}-${li + 1}` })));
 all.forEach((l, i) => l.no = i + 1);
 let st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -12,11 +13,12 @@ const attr = s => esc(s).replace(/"/g, '&quot;');
 // 文中の書き方： **強調** と `コマンド` と 改行
 const T = s => esc(s ?? '').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 const ic = n => n ? `<img src="${A}${n}.svg" alt="">` : '';
+const big = n => ic(n && !LOGO.includes(n) ? n + '--teal' : n);
 const copy = (t, pr) => `<div class="cp${pr ? ' pr' : ''}"><pre>${esc(t)}</pre><button type="button" data-copy="${attr(t)}">コピー</button></div>`;
 const ck = id => `<i class="ck${st.done[id] ? ' on' : ''}"></i>`;
 
 const K = {
-  big: s => `<div class="w"><div><h2>${T(s.t)}</h2>${s.d ? `<p>${T(s.d)}</p>` : ''}</div>${ic(s.i)}</div>`,
+  big: s => `<div class="w"><div><h2>${T(s.t)}</h2>${s.d ? `<p>${T(s.d)}</p>` : ''}</div>${big(s.i)}</div>`,
   points: s => `<ul class="pts">${s.v.map(([h, d]) => `<li><strong>${T(h)}</strong><span>${T(d)}</span></li>`).join('')}</ul>`,
   steps: s => `<ol class="stp">${s.v.map(([h, d], i) => `<li><i>${i + 1}</i><div><strong>${T(h)}</strong>${d ? `<span>${T(d)}</span>` : ''}</div></li>`).join('')}</ol>`,
   grid: s => `<ul class="grd" style="--c:${s.c || 3}">${s.v.map(([i, h, d]) => `<li>${ic(i)}<strong>${T(h)}</strong><span>${T(d)}</span></li>`).join('')}</ul>`,
@@ -29,7 +31,8 @@ const K = {
   shot: s => `<div class="shot"><figure><img src="img/${s.src}" alt="${attr(s.alt)}"></figure><ul>${s.v.map(x => `<li>${T(x)}</li>`).join('')}</ul></div>`,
   shot2: s => `<div class="shot" style="--s:1fr 1fr">${s.v.map(([c, f]) => `<figure><figcaption>${T(c)}</figcaption><img src="img/${f}" alt="${attr(c)}"></figure>`).join('')}</div>`,
   phone2: s => `<div class="shot sp2">${s.im.map(([c, f]) => `<figure><figcaption>${T(c)}</figcaption><img src="img/${f}" alt="${attr(c)}"></figure>`).join('')}<ul>${s.v.map(x => `<li>${T(x)}</li>`).join('')}</ul></div>`,
-  tree: s => `<div class="tre"><pre>${esc(s.p)}</pre><ul>${s.v.map(([h, d]) => `<li><strong>${T(h)}</strong><span>${T(d)}</span></li>`).join('')}</ul></div>`,
+  talk: s => `<div class="talk">${s.v.map(([w, t]) => `<div class="${w}"><b>${w === 'me' ? '自分' : 'Claude'}</b><p>${T(t)}</p></div>`).join('')}</div>`,
+  tree: s => `<div class="tre${s.p.split("\n").length > 9 ? " lg" : ""}"><pre>${esc(s.p)}</pre><ul>${s.v.map(([h, d]) => `<li><strong>${T(h)}</strong><span>${T(d)}</span></li>`).join('')}</ul></div>`,
   recap: s => `<ul>${s.v.map(x => `<li>${T(x)}</li>`).join('')}</ul>${s.try ? `<div class="try"><strong>やってみよう</strong><p>${T(s.try)}</p></div>` : ''}`,
 };
 const slide = s => `<section class="sl ${s.k === 'big' ? 'big' : s.k === 'recap' ? 'rec' : ''}">${s.k === 'big' ? '' : `<h2>${T(s.t || 'まとめ')}</h2>`}<div class="bd">${K[s.k](s)}</div>${s.f ? `<p class="ft">${T(s.f)}</p>` : ''}</section>`;
@@ -44,7 +47,7 @@ function home() {
   const d = count(), nx = next();
   app.innerHTML = `<header class="top"><a href="#/">${ic(C.icon)}${C.title}</a></header><main class="home">
   <div class="hero"><div><h1>${T(C.lead)}</h1><p>${T(C.desc.replace('%N%', all.length))}</p></div><div class="prog"><span>全${all.length}回のうち ${d}回を完了</span><div class="bar"><i style="width:${d / all.length * 100}%"></i></div><a class="go" href="#/${nx.id}">${d === all.length ? '最初から見直す' : d || st.last ? '続きから読む' : '最初から読む'}</a></div></div>
-  ${C.chapters.map((c, ci) => `<section class="chap"><div>${ic(c.i)}<h2>${T(c.t)}</h2><p>${T(c.d)}</p></div><div class="les">${all.filter(l => l.ci === ci).map(l => `<a href="#/${l.id}">${ck(l.id)}<span><em>${l.no}</em>${T(l.t)}</span><small>${l.s.length + 1}枚</small></a>`).join('')}</div></section>`).join('')}
+  ${C.chapters.map((c, ci) => `<section class="chap"><div>${big(c.i)}<h2>${T(c.t)}</h2><p>${T(c.d)}</p></div><div class="les">${all.filter(l => l.ci === ci).map(l => `<a href="#/${l.id}">${ck(l.id)}<span><em>${l.no}</em>${T(l.t)}</span><small>${l.s.length + 1}枚</small></a>`).join('')}</div></section>`).join('')}
   <footer class="foot">${T(C.foot)}</footer></main>`;
   scrollTo(0, 0);
 }
