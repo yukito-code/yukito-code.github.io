@@ -1,4 +1,4 @@
-/* PM・PMO 講座の動き。中身は content.js（window.COURSE）。部（parts）→ 章 → 回 → スライド。s のない回は「準備中」 */
+/* PM/PMO学習会員サイトの動き。中身は content.js（window.COURSE）。部（parts）→ 章 → 回 → スライド。s のない回は「準備中」 */
 (() => {
 const C = window.COURSE, app = document.getElementById('app'), KEY = 'course:' + C.id;
 // アイコン：Phosphor Icons（塗りつぶし・MIT）。動画と同じもの

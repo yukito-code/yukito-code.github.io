@@ -1,4 +1,4 @@
-/* PM・PMO 講座の見た目。色は YouTube の PM チャンネル（channels/pm/channel.json）と同じ青、強調だけオレンジ */
+/* PM/PMO学習会員サイトの見た目。色は YouTube の PM チャンネル（channels/pm/channel.json）と同じ青、強調だけオレンジ */
 :root{--ink:#1d2b3a;--sub:#52617a;--line:#d9e3f1;--bg:#f3f7fd;--deep:#2c4e8c;--deeper:#1f3d78;--acc:#588cd2;--pale:#cfe1f8;--paler:#e9f0fa;--mut:#a3b5cf;--soft:#e9f0fa;--dark:#162c5c;--hot:#f08a24;
 --jp:"Noto Sans JP","Noto Sans CJK JP","Hiragino Sans","Yu Gothic UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono CJK JP",monospace}
 *{box-sizing:border-box}html{color-scheme:light;-webkit-text-size-adjust:100%}
