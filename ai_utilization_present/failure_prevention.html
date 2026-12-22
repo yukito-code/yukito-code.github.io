@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>大手企業のAI失敗4パターン｜AI事故防止 実践キット</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #152238;
+      --muted: #596579;
+      --line: #dce3ed;
+      --surface: #ffffff;
+      --soft: #f5f7fb;
+      --brand: #2a9d8f;
+      --brand-dark: #207f76;
+      --warn: #d4a72c;
+      --shadow: 0 16px 40px rgba(31, 42, 68, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eaf6f4 0, #f8faf9 340px, #f8faf9 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+      line-height: 1.7;
+    }
+
+    .page {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 52px 0 80px;
+    }
+
+    .hero, .card {
+      border: 1px solid rgba(42, 157, 143, .18);
+      background: rgba(255, 255, 255, .94);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 36px;
+      border-radius: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 46px);
+      line-height: 1.25;
+      letter-spacing: -.03em;
+    }
+
+    .lead {
+      max-width: 790px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .step {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--soft);
+      font-weight: 700;
+    }
+
+    .step span, .number {
+      display: inline-grid;
+      place-items: center;
+      color: white;
+      background: var(--brand);
+      font-weight: 900;
+    }
+
+    .step span {
+      width: 26px;
+      height: 26px;
+      margin-right: 7px;
+      border-radius: 50%;
+      font-size: 13px;
+    }
+
+    .notice {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-left: 4px solid var(--warn);
+      border-radius: 8px;
+      color: #806000;
+      background: #fffaf0;
+      font-size: 14px;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 24px 0 0;
+    }
+
+    .toc a {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: white;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .toc a:hover {
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .card {
+      margin-top: 28px;
+      padding: 30px;
+      border-color: var(--line);
+      border-radius: 22px;
+      scroll-margin-top: 20px;
+    }
+
+    .card-head {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .number {
+      flex: 0 0 46px;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      font-size: 20px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(23px, 3vw, 30px);
+      line-height: 1.35;
+    }
+
+    .summary {
+      margin: 5px 0 0;
+      color: var(--muted);
+    }
+
+    .check-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: #125b47;
+      background: #eaf8f3;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .check-list li::before { content: "✓"; margin-right: 8px; }
+
+    .prompt-block { margin-top: 20px; }
+
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    h3 { margin: 0; font-size: 17px; }
+
+    button {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      background: var(--brand);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover { background: var(--brand-dark); }
+    button:focus-visible { outline: 3px solid rgba(42, 157, 143, .25); outline-offset: 2px; }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      padding: 18px;
+      border: 1px solid #cdd5e2;
+      border-radius: 14px;
+      color: #202b3d;
+      background: #fbfcfe;
+      font: 14px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK JP", monospace;
+    }
+
+    textarea.tall { min-height: 310px; }
+    textarea.short { min-height: 170px; }
+    textarea:focus { border-color: var(--brand); outline: 3px solid rgba(42, 157, 143, .12); }
+
+    .result-note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .learn {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--soft);
+    }
+
+    .learn strong { color: var(--brand-dark); }
+
+    .footer {
+      margin-top: 30px;
+      padding: 22px;
+      border-radius: 16px;
+      color: var(--muted);
+      background: #eef1f7;
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 10;
+      padding: 12px 18px;
+      border-radius: 12px;
+      color: white;
+      background: #172033;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 720px) {
+      .page { width: min(100% - 20px, 1080px); padding-top: 20px; }
+      .hero, .card { padding: 22px 18px; border-radius: 18px; }
+      .steps, .check-list { grid-template-columns: 1fr; }
+      .prompt-head { align-items: flex-start; }
+      textarea { min-height: 240px; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>大手企業のAI失敗4パターン<br>AI事故防止 実践キット</h1>
+      <p class="lead">動画「【実例解説】大手企業が陥ったAI失敗4パターン」で紹介した、情報漏洩・品質破綻・権利トラブルを防ぐための3点セット（安全運用 CLAUDE.md 雛形・オフライン匿名化スクリプト作成プロンプト・社外公開前の厳しめ検品プロンプト＆スキル）です。</p>
+      <div class="steps" aria-label="使い方">
+        <div class="step"><span>1</span>使う対策セットを選ぶ</div>
+        <div class="step"><span>2</span>ルール・プロンプトをコピー</div>
+        <div class="step"><span>3</span>フォルダやAIへ貼り付ける</div>
+      </div>
+      <p class="notice"><strong>重要：</strong>ルールや仕組みはAI側の動作を整えるものであり、人間のうっかりミスやルール違反（ヒューマンエラー）を物理的にゼロにはできません。個人情報・秘密情報・APIキー・許諾のない他社著作物は、必ずAIへ渡す前に確認してください。</p>
+      <nav class="toc" aria-label="3点セット目次">
+        <a href="#item-1">1. 安全運用 CLAUDE.md 雛形</a>
+        <a href="#item-2">2. オフライン匿名化スクリプト作成</a>
+        <a href="#item-3">3. 社外公開前「厳しめ検品」プロンプト＆スキル</a>
+      </nav>
+    </section>
+
+    <section class="card" id="item-1">
+      <div class="card-head">
+        <div class="number">1</div>
+        <div>
+          <h2>安全運用 CLAUDE.md 雛形</h2>
+          <p class="summary">①シャドーAI・情報漏洩（入力事故）と③権利・データ利用の法令トラブルを防ぐ、プロジェクト直下用の安全ルールファイルです。</p>
+        </div>
+      </div>
+      <ul class="check-list">
+        <li>投入禁止・条件つきOK・自由OKの3段階を1枚に明文化</li>
+        <li>有料記事や許諾のない他社著作物を見つけたら処理を止めて確認</li>
+      </ul>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>CLAUDE.md に貼り付ける安全運用ルール</h3>
+          <button type="button" data-copy="kit-1">コピーする</button>
+        </div>
+        <textarea id="kit-1" class="tall" spellcheck="false"># AI安全運用ルール（CLAUDE.md）
+
+## 1. データの取り扱い（投入3段階ルール）
+- 投入禁止（どの環境にも入れない／見つけたら即停止して確認）：
+  - 個人を特定できる情報（氏名・住所・電話番号・メールアドレス・マイナンバー・健康情報）
+  - 秘密保持契約のある取引先データ、パスワード、APIキー、社内未公開の決算数字
+- 条件つきOK（学習オフ設定・法人契約の公認環境のみ）：
+  - 氏名や社名を「A社」「担当者001」に置き換えた業務メモや集計表
+  - 社内マニュアル、過去の一般的な指摘メモ
+- 自由にOK：
+  - 公開済みの資料、公的統計、一般論の調査、架空データでの下書き作成
+
+## 2. 権利・出典ルール
+- 有料メディアの記事、外部の有料調査レポート、許諾のない他社著作物を丸ごと要約・転用しない。
+- 外部データを使う場合は、公式プレスリリースや公的機関の公開資料など出典を明記できる一次情報に限定する。
+- 入力ファイルに個人情報や許諾のない他社著作物が含まれている可能性に気づいたら、処理を続けずユーザーへ確認する。
+
+## 3. 出力と確認の原則
+- 元ファイルにない数字・固有名詞・条件を想像で補わない。不明点は「要確認」として列挙する。
+- 社外向けの資料・文章・画像案を作った場合は、最後に「人間が目視確認すべき項目リスト」を必ず添える。</textarea>
+        <p class="result-note">Claude Code を使っている場合は作業フォルダ直下に <code>CLAUDE.md</code> として保存します。チャット型AIの場合はチーム共有の運用メモとして置いておきます。</p>
+      </div>
+      <div class="learn"><strong>ポイント：</strong>「これを入れていいか」を30秒で判断できる基準と、学習オフ設定・公認環境をセットで用意しておくことで、シャドーAI事故のリスクを大きく減らせます。</div>
+    </section>
+
+    <section class="card" id="item-2">
+      <div class="card-head">
+        <div class="number">2</div>
+        <div>
+          <h2>オフライン匿名化スクリプト作成プロンプト</h2>
+          <p class="summary">生の個人情報を1文字もAIサーバーへ送らず、列名だけを伝えて自分のパソコン内でオフライン匿名化するためのツール作成プロンプトです。</p>
+        </div>
+      </div>
+      <ul class="check-list">
+        <li>本番CSVの中身はAIに一切見せず「列名仕様」だけを渡す</li>
+        <li>元ファイルは絶対に上書きせず、匿名化後の自動検査も組み込む</li>
+      </ul>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>オフライン匿名化スクリプト作成用プロンプト</h3>
+          <button type="button" data-copy="kit-2">コピーする</button>
+        </div>
+        <textarea id="kit-2" class="tall" spellcheck="false">私のパソコン上でオフライン実行できる、CSV匿名化用のPythonスクリプトを作成してください。
+※本番データの中身はAIに渡しません。以下の列名仕様だけをもとにスクリプトを作成してください。
+
+【対象ファイルの仕様】
+- 入力ファイル名：input.csv（UTF-8またはShift-JISを自動判定して読み込む）
+- 削除する列：氏名, 住所, 電話番号, メールアドレス
+- 仮名へ置換する列：取引先名（同じ名前は同じ「A社」「B社」…に変換）、担当者名（「担当者001」「担当者002」…に変換）
+
+【安全条件】
+1. 元の input.csv は絶対に上書き・変更せず、anonymized_input.csv として別名保存する
+2. 置換の対応表（mapping_local_only.csv）は別ファイルに出力し、AIへ渡さないよう実行時に警告メッセージを表示する
+3. 処理後に電話番号・メールアドレス形式の文字列が結果ファイルに残っていないか自動検査し、残っていればエラー表示する
+4. 実行コマンドと、人間が先頭5行を目視確認する手順もあわせて出力してください</textarea>
+        <p class="result-note">対象ファイルの「削除する列」「仮名へ置換する列」だけ自分の業務CSVの列名に書き換えて送信してください。まずは架空データで動作テストしてから本番CSVをオフライン変換します。</p>
+      </div>
+      <div class="learn"><strong>注意：</strong>変換後の <code>anonymized_input.csv</code> をAIへ渡す前に、先頭数行を開いて個人情報が残っていないか必ず自分の目で確認してください。対応表（<code>mapping_local_only.csv</code>）は絶対にAIへ渡さないでください。</div>
+    </section>
+
+    <section class="card" id="item-3">
+      <div class="card-head">
+        <div class="number">3</div>
+        <div>
+          <h2>社外公開前「厳しめ検品」プロンプト ＆ スキル</h2>
+          <p class="summary">②チェック不足による品質破綻・炎上を防ぐ、2段階検品（AIによる赤出し＋人間の3点目視）のためのプロンプトと Claude Code スキル雛形です。</p>
+        </div>
+      </div>
+      <ul class="check-list">
+        <li>あえて疑う立場に置き、最低3つの見落としリスクを強制抽出</li>
+        <li>Claude Code ならスキル登録で毎回ワンコマンド呼び出し可能</li>
+      </ul>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>A. チャット・Claude Code でそのまま使える検品プロンプト</h3>
+          <button type="button" data-copy="kit-3a">コピーする</button>
+        </div>
+        <textarea id="kit-3a" class="short" spellcheck="false">以下の下書きを、社外公開前の最終チェック担当として厳しく検品してください。
+元の資料に書いていない数字・固有名詞・条件が勝手に混ざっていないかを確認し、次の3点で報告してください。
+1. 根拠が確認できない箇所や、事実誤認のおそれがある箇所（原文を引用）
+2. 取引先や読者に誤解を与える表現、社内の表記ルールとズレそうな箇所
+3. 人間が元の一次資料と照らし合わせて必ず目視確認すべき項目リスト
+問題がないように見えても、見落としやすいリスクを最低3つは挙げてください。</textarea>
+        <p class="result-note">下書きを作った会話とは別の新しい会話で実行すると、思い込みを引きずらずに厳しく検品できます。</p>
+      </div>
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <h3>B. Claude Code スキル登録用（.claude/skills/pre-release-check/SKILL.md）</h3>
+          <button type="button" data-copy="kit-3b">コピーする</button>
+        </div>
+        <textarea id="kit-3b" class="tall" spellcheck="false">---
+name: pre-release-check
+description: 社外公開前の資料・文章・メール・LP下書きを厳しめに検品し、事実誤認・表現ズレ・目視確認項目を赤出しする。
+---
+
+# 社外公開前 厳しめ検品スキル
+
+対象ファイルを社外公開前の最終チェック担当として厳しく検品し、以下を漏れなく出力する。
+
+1. 根拠不明・事実誤認のおそれ（原文引用つき）：参照元にない数字・日付・固有名詞・条件が紛れていないか確認する。
+2. 誤解表現・ルール違反のおそれ：誇張表現、社内表記ルールやブランド規定とズレる箇所、権利確認が必要な外部引用を指摘する。
+3. 人間が目視確認すべき項目リスト：①金額・日付・固有名詞、②画像・図表の細部破綻、③相手先・自社規約への適合の3点を必ず含める。
+4. 見落としやすいリスク（最低3つ）：一見問題がなくても、公開後に批判や手戻りになりやすいリスクを最低3点挙げる。</textarea>
+        <p class="result-note">プロジェクト配下の <code>.claude/skills/pre-release-check/SKILL.md</code> として保存すると、Claude Code 上で <code>/pre-release-check</code> から再利用できます。</p>
+      </div>
+      <div class="learn"><strong>人間が最後に見る3点：</strong>①金額・日付・人名などの固有名詞、②画像なら指・ロゴ・商品デザインの細部、③相手先や自社のルールに反する表現がないか。この3点だけは必ず人の目で最終確認してください。</div>
+    </section>
+
+    <footer class="footer">
+      このキットは動画「【実例解説】大手企業が陥ったAI失敗4パターン」の学習・実務運用用です。大切なデータがあるフォルダで試す前は、必ずバックアップを取り、テストデータで動作を確認してから運用してください。
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">コピーしました</div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    async function copyPrompt(id) {
+      const field = document.getElementById(id);
+      if (!field) return;
+
+      try {
+        await navigator.clipboard.writeText(field.value);
+        showToast('コピーしました');
+      } catch (error) {
+        field.focus();
+        field.select();
+        const copied = document.execCommand('copy');
+        showToast(copied ? 'コピーしました' : '選択した文章をコピーしてください');
+      }
+    }
+
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', () => copyPrompt(button.dataset.copy));
+    });
+  </script>
+</body>
+</html>
