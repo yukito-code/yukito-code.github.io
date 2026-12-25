@@ -63,7 +63,7 @@ function home() {
   app.innerHTML = `<header class="top"><a href="#/">${ic(C.icon)}${C.title}</a>${C.other ? `<a class="oth" href="${C.other.u}">${ic(C.other.i)}${T(C.other.t)}</a>` : ''}</header><main class="home">
   <div class="hero"><div><h1>${T(C.lead)}</h1><p>${T(C.desc.replace('%N%', all.length))}</p></div><div class="prog"><span>全${all.length}回のうち ${d}回を完了</span><div class="bar"><i style="width:${d / all.length * 100}%"></i></div><a class="go" href="#/${nx.id}">${d === all.length ? '最初から見直す' : d || st.last ? '続きから読む' : '最初から読む'}</a></div></div>
   ${C.chapters.map((c, ci) => `<section class="chap"><div>${big(c.i)}<h2>${T(c.t)}</h2><p>${T(c.d)}</p></div><div class="les">${all.filter(l => l.ci === ci).map(l => `<a href="#/${l.id}">${ck(l.id)}<span><em>${l.no}</em>${T(l.t)}</span><small>${l.s.length + 1}枚</small></a>`).join('')}</div></section>`).join('')}
-  <footer class="foot">${T(C.foot)}</footer></main>`;
+  ${C.foot?`<footer class="foot">${T(C.foot)}</footer>`:""}</main>`;
   scrollTo(0, 0);
 }
 function lesson(l, k) {
